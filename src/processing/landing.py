@@ -7,10 +7,15 @@ subfolders. Once a file is visible in the output folder the run never touches
 it again: the user may be editing it (flagging) while later prompts still run.
 """
 
+import re
 import shutil
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+
+from loguru import logger
+
+from .markdown_parser import _FENCE_RE
 
 STAGING = ".staging"
 
@@ -21,6 +26,37 @@ def _move(path: Path, src: Path, dst: Path) -> Path:
         target.parent.mkdir(parents=True, exist_ok=True)
         path.replace(target)
     return target
+
+
+def _generated_text(text: str) -> str:
+    """``text`` with ``generated: true`` in its front matter, nothing else changed."""
+    lines = text.split("\n")
+    eol = "\r" if lines[0].endswith("\r") else ""
+    fences = [i for i, line in enumerate(lines) if _FENCE_RE.match(line.strip())]
+    if len(fences) < 2 or fences[0] != 0:
+        return (eol + "\n").join(["---", "generated: true", "---", "", ""]) + text
+    block = range(1, fences[1])
+    for i in block:
+        if lines[i].startswith("generated:"):
+            lines[i] = re.sub(
+                r"^generated:([ \t]*)[^\s#]*", lambda m: f"generated:{m[1] or ' '}true", lines[i]
+            )
+            break
+    else:
+        at = next((i + 1 for i in block if lines[i].startswith("version:")), 1)
+        lines.insert(at, "generated: true" + eol)
+    return "\n".join(lines)
+
+
+def _mark_generated(prompt_file: Path) -> None:
+    """Mark the prompt file as generated; a failure never fails the run."""
+    try:
+        old = prompt_file.read_bytes()
+        new = _generated_text(old.decode("utf-8")).encode("utf-8")
+        if new != old:
+            prompt_file.write_bytes(new)
+    except (OSError, UnicodeError) as exc:
+        logger.error(f"Could not mark {prompt_file.name} as generated: {exc}")
 
 
 def _land(result: Any, src: Path, dst: Path, stamp: Callable[[Any], None] | None) -> Any:
@@ -35,6 +71,7 @@ def _land(result: Any, src: Path, dst: Path, stamp: Callable[[Any], None] | None
     if stamp is not None:
         stamp(result)
     result.path = _move(Path(path), src, dst)
+    _mark_generated(Path(result.source_path))
     return result
 
 
@@ -48,10 +85,11 @@ def run_landed(
     """
     if not hasattr(engine, "_output_dir"):
         results = engine.run(inputs)
-        if stamp is not None:
-            for result in results:
-                if getattr(result, "status", "") == "ok" and getattr(result, "path", None):
+        for result in results:
+            if getattr(result, "status", "") == "ok" and getattr(result, "path", None):
+                if stamp is not None:
                     stamp(result)
+                _mark_generated(Path(result.source_path))
         return results
     staging = output_dir / STAGING
     original_dir = engine._output_dir

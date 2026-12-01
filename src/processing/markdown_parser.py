@@ -423,6 +423,11 @@ def _clear_rejected_card(md_path: Path) -> None:
         logger.error(f"Could not remove rejection card for {md_path.name}: {exc}")
 
 
+def is_note(md_path: Path) -> bool:
+    """A file named *about* (any case) is a note, never a prompt."""
+    return "about" in md_path.name.lower()
+
+
 def read_markdown(
     input_dir: Path,
     dry_run: bool = False,
@@ -448,7 +453,7 @@ def read_markdown(
     URLs the server cannot reach, is REJECTED (logged as an error) — it is
     never silently downgraded to text-to-video or run without its media.
     """
-    md_files = sorted(input_dir.rglob("*.md"))
+    md_files = [p for p in sorted(input_dir.rglob("*.md")) if not is_note(p)]
     result: list[Markdown] = []
     rejected = 0
     names = block_names(*model) if model is not None else set()

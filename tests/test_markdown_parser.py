@@ -759,3 +759,17 @@ def test_no_last_frame_row_refuses_two_pictures_and_last_frame_line():
     assert "declared slot" not in str(e.value)
     with pytest.raises(ValueError, match="no last frame"):
         parse_markdown(_TWO, declared_slots=["reference_images"], primary_slot="image")
+
+
+def test_about_files_are_left_out_untouched(tmp_path):
+    from src.processing.markdown_parser import read_markdown
+
+    (tmp_path / "sub").mkdir()
+    notes = [tmp_path / "@ANA_ABOUT.md", tmp_path / "sub" / "Shot_About_v2.md"]
+    for n in notes:
+        n.write_text("![nope](https://x.test/a.jpg)\n")
+    (tmp_path / "shot.md").write_text("A prompt.\n")
+    result = read_markdown(tmp_path, dry_run=True, declared_slots=["last"])
+    assert [m["path"].name for m in result] == ["shot.md"]
+    assert not list(tmp_path.rglob("*.png"))
+    assert all(n.read_text().startswith("![nope]") for n in notes)

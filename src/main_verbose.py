@@ -35,7 +35,7 @@ from .exceptions import (
 )
 from .processing.first_run import handle_first_run
 from .processing.landing import run_landed
-from .processing.markdown_parser import read_markdown
+from .processing.markdown_parser import is_note, read_markdown
 from .processing.payload import payload_text, stamp_saved_file
 from .processing.profiles import (
     load_profile_project,
@@ -438,7 +438,7 @@ def _run_project(args) -> int:
         model=model_settings(platform, profile.get("endpoint"), [engines_dir]),
     )
     if not markdown_files:
-        if any(input_dir.rglob("*.md")):
+        if any(not is_note(p) for p in input_dir.rglob("*.md")):
             raise ValidationError(
                 f"All Markdown files in {input_dir} were rejected — see errors above"
             )
@@ -500,7 +500,7 @@ def _run_standalone(args) -> int:
     _handle_preflight_checks(args, markdown_files, profile)
 
     if not markdown_files:
-        if any(input_path.rglob("*.md")):
+        if any(not is_note(p) for p in input_path.rglob("*.md")):
             logger.error(
                 f"All Markdown files in {input_path} were rejected — nothing to process"
             )

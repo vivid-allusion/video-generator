@@ -1,6 +1,7 @@
 """First-run wizard path — engine check, interactive wizard, STANDBY seeding."""
 
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -47,7 +48,7 @@ def handle_first_run(
             return None
 
     profile: dict[str, Any] = {"platform": platform}
-    engine_output_dir = Path("/tmp")
+    engine_output_dir = Path(tempfile.gettempdir())
 
     try:
         load_engine_or_install(

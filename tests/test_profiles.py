@@ -1,6 +1,6 @@
 """Tests for legacy profile normalization (params/fps/duration/image_url)."""
 
-from src.processing.profiles import normalize_legacy_profile
+from video_generator.processing.profiles import normalize_legacy_profile
 
 
 def test_legacy_params_block_becomes_parameters():
@@ -70,7 +70,7 @@ def test_parameters_fps_injected_when_missing():
 
 
 def test_profile_has_prompt_text():
-    from src.processing.profiles import profile_has_prompt_text
+    from video_generator.processing.profiles import profile_has_prompt_text
 
     assert profile_has_prompt_text({"prompt_prefix": "a"})
     assert profile_has_prompt_text({"prompt_suffix": " b "})

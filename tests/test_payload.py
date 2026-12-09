@@ -5,8 +5,8 @@ from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
-from src.constants import __version__
-from src.processing.payload import compose_payload, payload_text
+from video_generator.constants import __version__
+from video_generator.processing.payload import compose_payload, payload_text
 
 
 class _Item:

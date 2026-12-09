@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from src.utils.path_resolver import (
+from video_generator.utils.path_resolver import (
     create_timestamped_output_path,
     resolve_input_path,
     resolve_output_base_path,

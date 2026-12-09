@@ -14,7 +14,7 @@ Platforms are the Engines (`engine-<platform>`) found in the project's
 
 Python 3.10+. `run.py` finds or creates the virtual environment, installs
 `requirements.txt` (python-dotenv, loguru, PyYAML, rich) and starts
-`src.main_verbose`:
+`video_generator.main_verbose`:
 
 ```bash
 python run.py
@@ -26,7 +26,7 @@ Or by hand:
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-python -m src.main_verbose
+python -m video_generator.main_verbose
 ```
 
 Engines vendor their own SDKs. Where they are found: next to the Generator in
@@ -81,8 +81,8 @@ on
   ```` ```audio ```` (first non-empty line is the value). A block is accepted
   only if the model's endpoint file in the Engine has that setting (and, for a
   list setting, that option); otherwise the file is rejected before any call.
-  See `src/processing/setting_blocks.py`.
-- `<!-- comments -->` are ignored. The parser is `src/processing/markdown_parser.py`.
+  See `video_generator/processing/setting_blocks.py`.
+- `<!-- comments -->` are ignored. The parser is `video_generator/processing/markdown_parser.py`.
 
 ## Profiles
 
@@ -98,7 +98,7 @@ copy one into `03.PROFILES/` to use it.
 python run.py                       # standalone: 03.PROFILES → 04.INPUT → 05.OUTPUT
 python run.py --dry-run             # validate, no calls
 python run.py --cost-estimation     # estimate the cost, no calls
-python -m src.main_verbose --profile P.yaml --input_dir IN --output_dir OUT   # as the Transceiver runs it
+python -m video_generator.main_verbose --profile P.yaml --input_dir IN --output_dir OUT   # as the Transceiver runs it
 ```
 
 Output goes to `USER-FILES/05.OUTPUT/<YYMMDD_HHMMSS>_VID/`: each video with a

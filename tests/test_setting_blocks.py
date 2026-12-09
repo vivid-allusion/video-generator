@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from src.main_verbose import _execute_pipeline
-from src.processing.markdown_parser import parse_markdown, read_markdown
-from src.processing.payload_containers import read_xmp
-from src.processing.setting_blocks import block_names, check_settings, model_settings
+from video_generator.main_verbose import _execute_pipeline
+from video_generator.processing.markdown_parser import parse_markdown, read_markdown
+from video_generator.processing.payload_containers import read_xmp
+from video_generator.processing.setting_blocks import block_names, check_settings, model_settings
 from tests.test_payload_wiring import StagingEngine, _install_stub_engine_module, _md, _profile
 
 SEEDANCE = """endpoint = "seedance"

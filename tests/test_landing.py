@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.processing.landing import _generated_text
+from video_generator.processing.landing import _generated_text
 
 
 @pytest.mark.parametrize(

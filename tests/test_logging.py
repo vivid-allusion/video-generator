@@ -10,11 +10,11 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from src import main_verbose
-from src.cli import parse_args
-from src.exceptions import ValidationError
-from src.main_verbose import _execute_pipeline, _logs_enabled
-from src.utils.logging import start_output_capture, write_error_log
+from video_generator import main_verbose
+from video_generator.cli import parse_args
+from video_generator.exceptions import ValidationError
+from video_generator.main_verbose import _execute_pipeline, _logs_enabled
+from video_generator.utils.logging import start_output_capture, write_error_log
 
 
 @pytest.fixture(autouse=True)

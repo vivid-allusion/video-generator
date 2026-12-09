@@ -81,16 +81,16 @@ prompts + image URLs + optional frame counts), loads an Engine, and calls
 GENERATOR_CONTRACT.md §4d.
 
 ### Engine Loading
-- `src/engine_loader.py` — the loader half of the canonical Engine loader
+- `video_generator/engine_loader.py` — the loader half of the canonical Engine loader
   `~/MISC/helmer-transceiver/hhc/engines.py`, vendored. Mirrors IG's loader exactly.
-- Where Engines are found: `find_project_engines_dir` in `src/engine_helpers.py`
+- Where Engines are found: `find_project_engines_dir` in `video_generator/engine_helpers.py`
   walks up from `--output_dir` for `.00_TOOLS/GENERATORS/ENGINES`,
   then falls back to the Generator's own `ENGINES/`. In a Helmer project the Transceiver
   (`ensure_engines_link` in `hhc/generator.py`) links that `ENGINES/` to
   `<project>/.00_TOOLS/GENERATORS/ENGINES`.
 
 ### Supported Platforms
-`SUPPORTED_PLATFORMS` and each key name (`src/auth/__init__.py`) are read from every engine's `metadata.py` (project's
+`SUPPORTED_PLATFORMS` and each key name (`video_generator/auth/__init__.py`) are read from every engine's `metadata.py` (project's
 `.00_TOOLS/GENERATORS/ENGINES` first, then `ENGINES/`) — a new engine needs no code change here.
 
 ### Processing Flow
@@ -188,22 +188,22 @@ writes a run-level `<output_dir>/<YYMMDD_HHMMSS>_ERROR.log` via
 
 | File | Purpose |
 |------|---------|
-| `run.py` | Zero-setup bootstrap: finds/repairs venv (`venv`, `venv_new`), prefers Python 3.12/3.11/3.10/3, upgrades pip + installs requirements, launches `src.main_verbose` from repo root |
-| `src/main_verbose.py` | Thin entry point, CLI routing, both run modes, `_execute_pipeline()` + preflight + CLI overrides |
-| `src/cli.py` | Declarative `_ARGUMENTS` list — `--input_dir`, `--output_dir`, `--profile`, `--platform`, `--dry-run`, `--debug`, `--verbose`, `--cost-estimation`, `--no-save-payloads`, `--install-default-engine` (no `--force-png`) |
-| `src/constants.py` | `__version__`, `TIMESTAMP_FORMAT`, `DEFAULT_PLATFORM` (canonical home, Q3), `MEDIA_TYPE = "VID"` (declares which engine standby shelf to seed) |
-| `src/datatypes.py` | `Markdown` TypedDict — path, prompt, reference_urls, frames, duration (raw), references (named slots) |
-| `src/exceptions.py` | `AuthenticationError`, `ConfigurationError`, `ValidationError`, `PreflightExit` |
-| `src/engine_contract.py` | `EngineInputFile` protocol + `validate_input_file()` — fail fast on contract mismatch |
-| `src/engine_loader.py` | Vendored canonical `load_engine()` with `EngineLoadContext`; `copy_standby_profiles(media_type=...)` syncs the engine-owned VID shelf into `02.STANDBY/` on every load |
-| `src/engine_helpers.py` | Discovery (`find_project/generator_engines_dir`), `auto_install_engine` (timeout=300), `build_inputs()` (verbatim-within-profile-bounds duration + references + relative_dir + Q20 old-engine warning), `clamp_duration()`, `load_engine_or_install`, `print_engine_not_found` |
-| `src/auth/__init__.py` | 4-tier `get_api_key()` (env → pass → .env → AuthenticationError), `SUPPORTED_PLATFORMS`, interactive wizard (`_prompt_platform`, `_offer_engine_install`, `_prompt_and_save_key` → repo-root `.env`) |
-| `src/auth/env.py` | `.env` loading (`get_api_token_from_env`) |
-| `src/processing/markdown_parser.py` | `read_markdown()`, `parse_markdown()`, `validate_image_urls()` — prompt (plain line or ```prompt fence) + URLs (`img`/`ref` alt aliases) + `frames:` + `duration:` (or ```duration fence; parsed raw, clamped at build time) + alt-text named slots + `declared_slots` validation, primary/`reference_images` mix rejection, `[]` on empty dir, markdown format warnings, HEAD validation skipped on dry-run (Q15) |
-| `src/processing/profiles.py` | `load_profile_standalone()` (no STANDBY fallback), `load_profile_project()` (Transceiver mode), `normalize_legacy_profile()` (`image_url` → `image_url_param`), `activate_profile()` |
-| `src/processing/first_run.py` | `handle_first_run()` — engine check, TTY wizard, auto-install, STANDBY seed; never touches 03.PROFILES/ (Q2 removed), non-TTY guidance |
-| `src/utils/logging.py` | loguru + `_TeeStream` capture (encoding is a property) + `write_run_logs()` + `write_error_log()` (run-level `<YYMMDD_HHMMSS>_ERROR.log` on failed runs) |
-| `src/utils/path_resolver.py` | Timestamped output dirs `<YYMMDD_HHMMSS>_VID` (Q14) |
+| `run.py` | Zero-setup bootstrap: finds/repairs venv (`venv`, `venv_new`), prefers Python 3.12/3.11/3.10/3, upgrades pip + installs requirements, launches `video_generator.main_verbose` from repo root |
+| `video_generator/main_verbose.py` | Thin entry point, CLI routing, both run modes, `_execute_pipeline()` + preflight + CLI overrides |
+| `video_generator/cli.py` | Declarative `_ARGUMENTS` list — `--input_dir`, `--output_dir`, `--profile`, `--platform`, `--dry-run`, `--debug`, `--verbose`, `--cost-estimation`, `--no-save-payloads`, `--install-default-engine` (no `--force-png`) |
+| `video_generator/constants.py` | `__version__`, `TIMESTAMP_FORMAT`, `DEFAULT_PLATFORM` (canonical home, Q3), `MEDIA_TYPE = "VID"` (declares which engine standby shelf to seed) |
+| `video_generator/datatypes.py` | `Markdown` TypedDict — path, prompt, reference_urls, frames, duration (raw), references (named slots) |
+| `video_generator/exceptions.py` | `AuthenticationError`, `ConfigurationError`, `ValidationError`, `PreflightExit` |
+| `video_generator/engine_contract.py` | `EngineInputFile` protocol + `validate_input_file()` — fail fast on contract mismatch |
+| `video_generator/engine_loader.py` | Vendored canonical `load_engine()` with `EngineLoadContext`; `copy_standby_profiles(media_type=...)` syncs the engine-owned VID shelf into `02.STANDBY/` on every load |
+| `video_generator/engine_helpers.py` | Discovery (`find_project/generator_engines_dir`), `auto_install_engine` (timeout=300), `build_inputs()` (verbatim-within-profile-bounds duration + references + relative_dir + Q20 old-engine warning), `clamp_duration()`, `load_engine_or_install`, `print_engine_not_found` |
+| `video_generator/auth/__init__.py` | 4-tier `get_api_key()` (env → pass → .env → AuthenticationError), `SUPPORTED_PLATFORMS`, interactive wizard (`_prompt_platform`, `_offer_engine_install`, `_prompt_and_save_key` → repo-root `.env`) |
+| `video_generator/auth/env.py` | `.env` loading (`get_api_token_from_env`) |
+| `video_generator/processing/markdown_parser.py` | `read_markdown()`, `parse_markdown()`, `validate_image_urls()` — prompt (plain line or ```prompt fence) + URLs (`img`/`ref` alt aliases) + `frames:` + `duration:` (or ```duration fence; parsed raw, clamped at build time) + alt-text named slots + `declared_slots` validation, primary/`reference_images` mix rejection, `[]` on empty dir, markdown format warnings, HEAD validation skipped on dry-run (Q15) |
+| `video_generator/processing/profiles.py` | `load_profile_standalone()` (no STANDBY fallback), `load_profile_project()` (Transceiver mode), `normalize_legacy_profile()` (`image_url` → `image_url_param`), `activate_profile()` |
+| `video_generator/processing/first_run.py` | `handle_first_run()` — engine check, TTY wizard, auto-install, STANDBY seed; never touches 03.PROFILES/ (Q2 removed), non-TTY guidance |
+| `video_generator/utils/logging.py` | loguru + `_TeeStream` capture (encoding is a property) + `write_run_logs()` + `write_error_log()` (run-level `<YYMMDD_HHMMSS>_ERROR.log` on failed runs) |
+| `video_generator/utils/path_resolver.py` | Timestamped output dirs `<YYMMDD_HHMMSS>_VID` (Q14) |
 
 ## Configuration
 
@@ -241,22 +241,22 @@ canonical Engine loader is `~/MISC/helmer-transceiver/hhc/engines.py`.
 
 | File | Verdict | Reason |
 |---|---|---|
-| `src/engine_loader.py` | **re-vendored (agreed)** | the *loader half* of `hc/engines.py`; byte-identical in IG and VG and to the canonical loader body (three-way diff clean), docstring naming the canonical path. |
+| `video_generator/engine_loader.py` | **re-vendored (agreed)** | the *loader half* of `hc/engines.py`; byte-identical in IG and VG and to the canonical loader body (three-way diff clean), docstring naming the canonical path. |
 | `tests/conftest.py` | **agreed** | already byte-identical (6/6) across the twins — re-vendor was a no-op. |
-| `src/auth/env.py` | **agreed** | the only difference was one blank line; IG's form is now shared. |
-| `src/utils/logging.py` | **accepted divergence** | VG's `log_file_only` + `write_run_logs(generated_paths, output_dir)` vs IG's header/summary writer — different public APIs. |
-| `src/processing/markdown_parser.py` | **accepted divergence** | VG's 289-line parser (7 defs) carries video duration/fps parsing; IG's is 227 lines with 10 defs. |
-| `src/engine_helpers.py` | **accepted divergence** | VG's 218-line helpers (10 defs) add `find_generator_engines_dir` and `auto_install_engine(generator_root=…)`; IG's are 173 lines with 9 defs. |
-| `src/cli.py` | **accepted divergence** | each generator's own front-end flags (VG's dict table; IG's declarative `_ArgumentSpec`). |
+| `video_generator/auth/env.py` | **agreed** | the only difference was one blank line; IG's form is now shared. |
+| `video_generator/utils/logging.py` | **accepted divergence** | VG's `log_file_only` + `write_run_logs(generated_paths, output_dir)` vs IG's header/summary writer — different public APIs. |
+| `video_generator/processing/markdown_parser.py` | **accepted divergence** | VG's 289-line parser (7 defs) carries video duration/fps parsing; IG's is 227 lines with 10 defs. |
+| `video_generator/engine_helpers.py` | **accepted divergence** | VG's 218-line helpers (10 defs) add `find_generator_engines_dir` and `auto_install_engine(generator_root=…)`; IG's are 173 lines with 9 defs. |
+| `video_generator/cli.py` | **accepted divergence** | each generator's own front-end flags (VG's dict table; IG's declarative `_ArgumentSpec`). |
 | `run.py` | **accepted divergence** | each Generator's own bootstrap and launch target. |
-| `src/processing/profiles.py` | **accepted divergence** | VG's 86-line video profile with `normalize_legacy_profile` vs IG's 36-line still-image profile. |
-| `src/utils/path_resolver.py` | **accepted divergence** | VG returns `(Path, project_name)` and uses the `_VID` output suffix; IG returns a `Path`. |
-| `src/constants.py` | **accepted divergence** | per-Generator identity: `__version__` 1.0.0 vs 2.1.0 and `MEDIA_TYPE` VID vs IMG. |
-| `src/exceptions.py` | **accepted divergence** | VG adds `ValidationError`. |
-| `src/datatypes.py` | **accepted divergence** | the Markdown payload shape: VG adds `frames`/`duration`/`references`. |
-| `src/engine_contract.py` | **accepted divergence** | the per-Generator mirror of the contract's interface notes. |
-| `src/processing/first_run.py` | **accepted divergence** | same length, different first-run flows and helper imports (diffed, not assumed). |
-| `src/main_verbose.py` | **slated — kept** by Owner ruling Q3 (2026-09-30) | VG's live entry point (`pyproject.toml` console script, `run.py` target, a test import) — not dead code; no removal, no rename. |
+| `video_generator/processing/profiles.py` | **accepted divergence** | VG's 86-line video profile with `normalize_legacy_profile` vs IG's 36-line still-image profile. |
+| `video_generator/utils/path_resolver.py` | **accepted divergence** | VG returns `(Path, project_name)` and uses the `_VID` output suffix; IG returns a `Path`. |
+| `video_generator/constants.py` | **accepted divergence** | per-Generator identity: `__version__` 1.0.0 vs 2.1.0 and `MEDIA_TYPE` VID vs IMG. |
+| `video_generator/exceptions.py` | **accepted divergence** | VG adds `ValidationError`. |
+| `video_generator/datatypes.py` | **accepted divergence** | the Markdown payload shape: VG adds `frames`/`duration`/`references`. |
+| `video_generator/engine_contract.py` | **accepted divergence** | the per-Generator mirror of the contract's interface notes. |
+| `video_generator/processing/first_run.py` | **accepted divergence** | same length, different first-run flows and helper imports (diffed, not assumed). |
+| `video_generator/main_verbose.py` | **slated — kept** by Owner ruling Q3 (2026-09-30) | VG's live entry point (`pyproject.toml` console script, `run.py` target, a test import) — not dead code; no removal, no rename. |
 
 ---
 

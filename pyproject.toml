@@ -8,10 +8,11 @@ dependencies = [
     "pyyaml",
     "python-dotenv",
     "rich",
+    "pillow",
 ]
 
 [project.scripts]
-video-generator = "src.main_verbose:main"
+video-generator = "video_generator.main_verbose:main"
 
 [tool.ruff]
 target-version = "py310"
@@ -27,3 +28,6 @@ target-version = ["py310"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.setuptools.packages.find]
+include = ["video_generator*"]

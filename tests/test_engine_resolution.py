@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from src import main_verbose
+from video_generator import main_verbose
 
 
 class TestResolveEngineForProject:

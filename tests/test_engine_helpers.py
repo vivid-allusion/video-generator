@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import pytest
 
-from src.engine_helpers import build_inputs, clamp_duration
-from src.exceptions import ConfigurationError
-from src.main_verbose import _markdown_duration
+from video_generator.engine_helpers import build_inputs, clamp_duration
+from video_generator.exceptions import ConfigurationError
+from video_generator.main_verbose import _markdown_duration
 
 
 class FakeInputFile:
@@ -35,7 +35,7 @@ def _fake_module(cls):
 
 def _patched_engine(cls):
     return patch(
-        "src.engine_helpers.importlib.import_module",
+        "video_generator.engine_helpers.importlib.import_module",
         return_value=_fake_module(cls),
     )
 
@@ -175,7 +175,7 @@ class TestBuildInputsReferences:
         assert inputs[0].references == {"reference_images": ["https://x.com/a.jpg"]}
 
     def test_no_warning_when_engine_supports_references(self):
-        with patch("src.engine_helpers.logger") as mock_logger, _patched_engine(
+        with patch("video_generator.engine_helpers.logger") as mock_logger, _patched_engine(
             FakeInputFile
         ):
             build_inputs([_markdown()], "replicate", profile=PROFILE)
@@ -183,7 +183,7 @@ class TestBuildInputsReferences:
 
     def test_warning_when_old_engine_drops_named_slots(self):
         markdown = _markdown(references={"reference_images": ["https://x.com/a.jpg"]})
-        with patch("src.engine_helpers.logger") as mock_logger, _patched_engine(
+        with patch("video_generator.engine_helpers.logger") as mock_logger, _patched_engine(
             OldInputFile
         ):
             inputs = build_inputs([markdown], "replicate", profile=PROFILE)
@@ -191,7 +191,7 @@ class TestBuildInputsReferences:
         mock_logger.warning.assert_called_once()
 
     def test_old_engine_without_named_refs_stays_silent(self):
-        with patch("src.engine_helpers.logger") as mock_logger, _patched_engine(
+        with patch("video_generator.engine_helpers.logger") as mock_logger, _patched_engine(
             OldInputFile
         ):
             build_inputs([_markdown()], "replicate", profile=PROFILE)
@@ -262,7 +262,7 @@ class TestBuildInputsPresetReferenceImages:
     def test_old_engine_with_preset_refs_warns_and_falls_back(self):
         markdown = _markdown(reference_urls=["https://x.com/primary.jpg"])
         profile = self._profile(reference_images=["https://x.com/preset-1.jpg"])
-        with patch("src.engine_helpers.logger") as mock_logger, _patched_engine(
+        with patch("video_generator.engine_helpers.logger") as mock_logger, _patched_engine(
             OldInputFile
         ):
             inputs = build_inputs([markdown], "replicate", profile=profile)

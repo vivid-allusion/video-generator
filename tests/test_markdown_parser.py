@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from src.processing.markdown_parser import (
+from video_generator.processing.markdown_parser import (
     parse_markdown,
     read_markdown,
     validate_image_urls,
@@ -588,7 +588,7 @@ class TestValidateImageUrls:
             def __exit__(self, *args):
                 return False
 
-        with patch("src.processing.markdown_parser.urllib.request.urlopen") as mock_open:
+        with patch("video_generator.processing.markdown_parser.urllib.request.urlopen") as mock_open:
             mock_open.side_effect = [FakeResp(), ValueError("down")]
             valid, invalid = validate_image_urls(["https://a.com/1.jpg", "https://b.com/2.jpg"])
             assert valid == ["https://a.com/1.jpg"]
@@ -603,7 +603,7 @@ class TestReadMarkdown:
     def test_dry_run_skips_head_validation(self, tmp_path):
         markdown = tmp_path / "b.md"
         markdown.write_text("Prompt\n![a](https://example.com/frame.jpg)\n")
-        with patch("src.processing.markdown_parser.validate_image_urls") as mock_validate:
+        with patch("video_generator.processing.markdown_parser.validate_image_urls") as mock_validate:
             markdown_files = read_markdown(tmp_path, dry_run=True)
             mock_validate.assert_not_called()
         assert len(markdown_files) == 1
@@ -632,7 +632,7 @@ class TestReadMarkdown:
         markdown = tmp_path / "b.md"
         markdown.write_text("Prompt\n![](https://example.com/frame.jpg)\n")
         with patch(
-            "src.processing.markdown_parser.validate_image_urls",
+            "video_generator.processing.markdown_parser.validate_image_urls",
             return_value=([], ["https://example.com/frame.jpg"]),
         ):
             markdown_files = read_markdown(tmp_path, dry_run=False)
@@ -646,7 +646,7 @@ class TestReadMarkdown:
             "![audio](https://example.com/dead.wav)\n"
         )
         with patch(
-            "src.processing.markdown_parser.validate_image_urls",
+            "video_generator.processing.markdown_parser.validate_image_urls",
             return_value=(["https://example.com/frame.jpg"], ["https://example.com/dead.wav"]),
         ):
             markdown_files = read_markdown(tmp_path, dry_run=False, declared_slots=["audio"])
@@ -660,7 +660,7 @@ class TestReadMarkdown:
             "![audio](https://example.com/music.wav)\n"
         )
         with patch(
-            "src.processing.markdown_parser.validate_image_urls",
+            "video_generator.processing.markdown_parser.validate_image_urls",
             return_value=(
                 ["https://example.com/frame.jpg", "https://example.com/music.wav"],
                 [],
@@ -719,7 +719,7 @@ def test_empty_prompt_admitted_when_allowed(tmp_path):
 def test_rejected_file_gets_card_and_fixed_file_loses_it(tmp_path):
     from PIL import Image
 
-    from src.processing.markdown_parser import read_markdown
+    from video_generator.processing.markdown_parser import read_markdown
 
     md = tmp_path / "shot.md"
     md.write_text("A prompt.\n\n![nope](https://x.test/a.jpg)\n")
@@ -762,7 +762,7 @@ def test_no_last_frame_row_refuses_two_pictures_and_last_frame_line():
 
 
 def test_about_files_are_left_out_untouched(tmp_path):
-    from src.processing.markdown_parser import read_markdown
+    from video_generator.processing.markdown_parser import read_markdown
 
     (tmp_path / "sub").mkdir()
     notes = [tmp_path / "@ANA_ABOUT.md", tmp_path / "sub" / "Shot_About_v2.md"]

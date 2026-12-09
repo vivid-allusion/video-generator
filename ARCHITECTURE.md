@@ -12,7 +12,7 @@ the pieces fit, so you know where a change belongs.
 - **Helmer Transceiver (`~/MISC/helmer-transceiver`)** — runs the Generators for
   Helmer with `--profile --input_dir --output_dir` (the mode the code calls
   `_run_project()`). Its `hhc/engines.py` is the canonical Engine loader;
-  `src/engine_loader.py` is the vendored loader half. It links the Generator's
+  `video_generator/engine_loader.py` is the vendored loader half. It links the Generator's
   `ENGINES/` to the project's `.00_TOOLS/GENERATORS/ENGINES`.
 - **Video Generator (this repo)** — parses Markdown job files, loads an Engine,
   runs the generation, writes videos and logs.
@@ -29,14 +29,14 @@ main_verbose → read profile → read Markdown files → preflight (--dry-run /
 --cost-estimation) → API key → load Engine → engine.run(inputs) → videos + logs
 ```
 
-`src/main_verbose.py` routes; `src/processing/` parses and validates;
-`src/engine_helpers.py` builds the `InputFile`s (metadata `duration`, `fps`,
-`relative_dir`) and finds Engines; `src/auth/` resolves the API key.
+`video_generator/main_verbose.py` routes; `video_generator/processing/` parses and validates;
+`video_generator/engine_helpers.py` builds the `InputFile`s (metadata `duration`, `fps`,
+`relative_dir`) and finds Engines; `video_generator/auth/` resolves the API key.
 
 ## The Markdown job file
 
-Parsed by `src/processing/markdown_parser.py` and
-`src/processing/setting_blocks.py`:
+Parsed by `video_generator/processing/markdown_parser.py` and
+`video_generator/processing/setting_blocks.py`:
 
 ````
 ---

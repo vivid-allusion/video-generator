@@ -5,9 +5,9 @@ from unittest.mock import patch
 
 import pytest
 
-from src import auth
-from src.auth import get_api_key
-from src.exceptions import AuthenticationError
+from video_generator import auth
+from video_generator.auth import get_api_key
+from video_generator.exceptions import AuthenticationError
 
 
 def _engine(root, platform, metadata):
@@ -60,8 +60,8 @@ class TestGetApiKey:
 
     def test_missing_key_raises(self):
         with patch.dict(os.environ, {}, clear=True), patch(
-            "src.auth._try_pass", return_value=None
-        ), patch("src.auth.env.get_api_token_from_env", return_value=None):
+            "video_generator.auth._try_pass", return_value=None
+        ), patch("video_generator.auth.env.get_api_token_from_env", return_value=None):
             with pytest.raises(AuthenticationError, match="No API key found"):
                 get_api_key("replicate")
 
@@ -73,7 +73,7 @@ class TestGetApiKey:
 
     def test_env_file_fallback(self):
         with patch.dict(os.environ, {}, clear=True), patch(
-            "src.auth._try_pass", return_value=None
-        ), patch("src.auth.env.get_api_token_from_env", return_value="r8_from_env"):
+            "video_generator.auth._try_pass", return_value=None
+        ), patch("video_generator.auth.env.get_api_token_from_env", return_value="r8_from_env"):
             key = get_api_key("replicate")
             assert key == "r8_from_env"

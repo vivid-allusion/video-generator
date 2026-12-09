@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-from src.processing.first_run import handle_first_run
+from video_generator.processing.first_run import handle_first_run
 
 
 def test_first_run_never_auto_populates_active_profiles(tmp_path, monkeypatch):
@@ -15,8 +15,8 @@ def test_first_run_never_auto_populates_active_profiles(tmp_path, monkeypatch):
     (standby / "some-profile.yaml").write_text("platform: replicate\n")
 
     with (
-        patch("src.processing.first_run.load_engine_or_install") as mock_load,
-        patch("src.processing.first_run.print_engine_not_found"),
+        patch("video_generator.processing.first_run.load_engine_or_install") as mock_load,
+        patch("video_generator.processing.first_run.print_engine_not_found"),
     ):
         result = handle_first_run("replicate", [engines], dry_run=False, auto_install=None)
 

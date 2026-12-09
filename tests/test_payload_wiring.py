@@ -8,10 +8,10 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from src import main_verbose
-from src.cli import parse_args
-from src.main_verbose import _execute_pipeline, _resolve_input_for_event
-from src.processing.payload_containers import has_xmp, read_xmp
+from video_generator import main_verbose
+from video_generator.cli import parse_args
+from video_generator.main_verbose import _execute_pipeline, _resolve_input_for_event
+from video_generator.processing.payload_containers import has_xmp, read_xmp
 
 
 def _box(box_type: bytes, payload: bytes = b"") -> bytes:

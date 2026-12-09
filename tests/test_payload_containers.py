@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from src.processing.payload_containers import (
+from video_generator.processing.payload_containers import (
     MP4_XMP_UUID,
     append_xmp,
     extract_description,

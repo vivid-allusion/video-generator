@@ -141,7 +141,7 @@ def main() -> None:
     install_dependencies(python_exe, requirements_file)
 
     print()
-    cmd = [str(python_exe), "-m", "src.main_verbose"] + sys.argv[1:]
+    cmd = [str(python_exe), "-m", "video_generator.main_verbose"] + sys.argv[1:]
 
     try:
         result = subprocess.run(cmd, stdin=sys.stdin)

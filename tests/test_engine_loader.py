@@ -6,8 +6,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.engine_helpers import _relative_dir
-from src.engine_loader import EngineLoadContext, copy_standby_profiles, load_engine
+from video_generator.engine_helpers import _relative_dir
+from video_generator.engine_loader import EngineLoadContext, copy_standby_profiles, load_engine
 
 
 class TestRelativeDir:
@@ -27,8 +27,8 @@ class TestRelativeDir:
 class TestLoadEngine:
     def test_platform_none_defaults_to_replicate(self):
         with (
-            patch("src.engine_loader.importlib.util.spec_from_file_location") as mock_spec,
-            patch("src.engine_loader.importlib.util.module_from_spec") as mock_module,
+            patch("video_generator.engine_loader.importlib.util.spec_from_file_location") as mock_spec,
+            patch("video_generator.engine_loader.importlib.util.module_from_spec") as mock_module,
         ):
             mock_engine_class = MagicMock()
             mock_module.return_value.Engine = mock_engine_class
@@ -71,7 +71,7 @@ class TestCopyStandbyProfiles:
     def test_seeds_into_empty_standby(self, tmp_path):
         source = tmp_path / "engine"
         pkg = self._make_fake_pkg(source)
-        with patch("src.engine_loader.importlib.import_module", return_value=pkg):
+        with patch("video_generator.engine_loader.importlib.import_module", return_value=pkg):
             count = copy_standby_profiles("replicate", generator_root=tmp_path)
         assert count == 2
         dest = tmp_path / "USER-FILES" / "02.STANDBY"
@@ -83,7 +83,7 @@ class TestCopyStandbyProfiles:
         dest = tmp_path / "USER-FILES" / "02.STANDBY"
         dest.mkdir(parents=True)
         (dest / "existing.yaml").write_text("keep: me\n")
-        with patch("src.engine_loader.importlib.import_module", return_value=pkg):
+        with patch("video_generator.engine_loader.importlib.import_module", return_value=pkg):
             count = copy_standby_profiles("replicate", generator_root=tmp_path)
         assert count == 2
         assert (dest / "one.yaml").exists()
@@ -103,14 +103,14 @@ class TestCopyStandbyProfiles:
         standby.mkdir(parents=True)
         (standby / "one.yaml").write_text("a: 1\n")
         pkg = types.SimpleNamespace(list_standby_profiles=list_standby_profiles)
-        with patch("src.engine_loader.importlib.import_module", return_value=pkg):
+        with patch("video_generator.engine_loader.importlib.import_module", return_value=pkg):
             count = copy_standby_profiles("replicate", generator_root=tmp_path, media_type="VID")
         assert count == 1
         assert calls == ["VID"]
 
     def test_no_engine_package_returns_zero(self, tmp_path):
         with patch(
-            "src.engine_loader.importlib.import_module",
+            "video_generator.engine_loader.importlib.import_module",
             side_effect=ImportError("nope"),
         ):
             assert copy_standby_profiles("replicate", generator_root=tmp_path) == 0

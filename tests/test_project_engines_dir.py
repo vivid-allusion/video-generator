@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from src import main_verbose
-from src.engine_helpers import find_generator_engines_dir, find_project_engines_dir
+from video_generator import main_verbose
+from video_generator.engine_helpers import find_generator_engines_dir, find_project_engines_dir
 
 
 def test_finds_project_layout(tmp_path: Path) -> None:

@@ -81,8 +81,8 @@ prompts + image URLs + optional frame counts), loads an Engine, and calls
 GENERATOR_CONTRACT.md §4d.
 
 ### Engine Loading
-- `video_generator/engine_loader.py` — the loader half of the canonical Engine loader
-  the Transceiver's engine contract (its canonical loader), vendored. Mirrors IG's loader exactly.
+- `video_generator/engine_loader.py` — the loader half of the canonical Engine loader in
+  the Transceiver's engine contract, vendored. Mirrors IG's loader exactly.
 - Where Engines are found: `find_project_engines_dir` in `video_generator/engine_helpers.py`
   walks up from `--output_dir` for `.00_TOOLS/GENERATORS/ENGINES`,
   then falls back to the Generator's own `ENGINES/`. In a host-app project the Transceiver

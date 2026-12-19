@@ -2,7 +2,7 @@
 
 Per ENGINE_CONTRACT.md §6/§7a: the canonical implementation of load_engine()
 lives in the Transceiver's engine contract. This file is the Generator's
-byte-identical snapshot of that module's *loader half* — change the canonical
+byte-identical snapshot of the loader half of that canonical implementation — change the canonical
 first, then re-vendor (verify with a three-way diff).
 
 accepted divergence (W5 M5): hc/engines.py is a facet — it also imports

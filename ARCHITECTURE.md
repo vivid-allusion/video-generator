@@ -1,17 +1,17 @@
 # Architecture — where the Video Generator sits
 
-Helmer is a desktop app for making films with AI. The Video Generator is one of
-the Generators Helmer uses; the Helmer Transceiver runs it. This page says how
+The host app is a desktop app for making films with AI. The Video Generator is one of
+the Generators the host app uses; the Transceiver runs it. This page says how
 the pieces fit, so you know where a change belongs.
 
 ## The pieces
 
-- **Helmer** — the desktop app. It manages projects, presets and the queue,
+- **The host app** — the desktop app. It manages projects, presets and the queue,
   decides *what* to run, and composes the profile for each run. It bundles the
   Transceiver.
-- **Helmer Transceiver (`~/MISC/helmer-transceiver`)** — runs the Generators for
-  Helmer with `--profile --input_dir --output_dir` (the mode the code calls
-  `_run_project()`). Its `hhc/engines.py` is the canonical Engine loader;
+- **The Transceiver** — runs the Generators for
+  the host app with `--profile --input_dir --output_dir` (the mode the code calls
+  `_run_project()`). Its engine contract defines the canonical Engine loader;
   `video_generator/engine_loader.py` is the vendored loader half. It links the Generator's
   `ENGINES/` to the project's `.00_TOOLS/GENERATORS/ENGINES`.
 - **Video Generator (this repo)** — parses Markdown job files, loads an Engine,
@@ -69,7 +69,7 @@ duration: 5
 ## Profiles
 
 A profile is the configuration for one run: platform, endpoint, parameters,
-prompt prefix/suffix, slots, duration bounds, paths. Helmer composes it per
+prompt prefix/suffix, slots, duration bounds, paths. The host app composes it per
 run; standalone, the Generator reads one from `USER-FILES/03.PROFILES/`. A
 composed profile's `reference_images` are appended after each file's own
 references.
@@ -78,8 +78,8 @@ references.
 
 | Change | Where |
 |---|---|
-| App behaviour, projects, queue | Helmer |
-| Running Generators, the Engine loader | `helmer-transceiver` |
+| App behaviour, projects, queue | the host app |
+| Running Generators, the Engine loader | the Transceiver |
 | A new model or provider parameter | the `engine-*` repo (endpoint TOML) |
 | Provider SDK logic, auth, request shaping | the `engine-*` repo |
 | Video job parsing, profiles, run output | this repo |

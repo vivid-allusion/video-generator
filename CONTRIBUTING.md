@@ -1,7 +1,7 @@
 # Contributing
 
 Thanks for considering a contribution to the Video Generator, one of the
-Generators Helmer runs through its Transceiver. Read
+Generators the host app runs through its Transceiver. Read
 [`ARCHITECTURE.md`](ARCHITECTURE.md) first so you know where a change belongs.
 
 ## Setup

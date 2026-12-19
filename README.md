@@ -2,8 +2,8 @@
 
 Generates video from Markdown job files: a prompt, optional image links and
 settings, run against a provider's model through an Engine. It is one of the
-Generators Helmer (a desktop app for making films with AI) runs through the
-Helmer Transceiver, and it also runs on its own from a terminal.
+Generators the host app (a desktop app for making films with AI) runs through the
+Transceiver, and it also runs on its own from a terminal.
 
 Platforms are the Engines (`engine-<platform>`) found in the project's
 `.00_TOOLS/GENERATORS/ENGINES` and the Generator's `ENGINES/`; each Engine's
@@ -30,7 +30,7 @@ python -m video_generator.main_verbose
 ```
 
 Engines vendor their own SDKs. Where they are found: next to the Generator in
-`ENGINES/` (`engine-<platform>/`), or pip-installed. In a Helmer project the
+`ENGINES/` (`engine-<platform>/`), or pip-installed. In a host-app project the
 Transceiver links that `ENGINES/` to `<project>/.00_TOOLS/GENERATORS/ENGINES`.
 On first run the Generator offers to install the Engine you need.
 

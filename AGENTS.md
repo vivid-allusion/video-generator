@@ -82,11 +82,11 @@ GENERATOR_CONTRACT.md §4d.
 
 ### Engine Loading
 - `video_generator/engine_loader.py` — the loader half of the canonical Engine loader
-  `~/MISC/helmer-transceiver/hhc/engines.py`, vendored. Mirrors IG's loader exactly.
+  the Transceiver's engine contract (its canonical loader), vendored. Mirrors IG's loader exactly.
 - Where Engines are found: `find_project_engines_dir` in `video_generator/engine_helpers.py`
   walks up from `--output_dir` for `.00_TOOLS/GENERATORS/ENGINES`,
-  then falls back to the Generator's own `ENGINES/`. In a Helmer project the Transceiver
-  (`ensure_engines_link` in `hhc/generator.py`) links that `ENGINES/` to
+  then falls back to the Generator's own `ENGINES/`. In a host-app project the Transceiver
+  links that `ENGINES/` to
   `<project>/.00_TOOLS/GENERATORS/ENGINES`.
 
 ### Supported Platforms
@@ -113,7 +113,7 @@ main() → _run_standalone()
   → _execute_pipeline()           # build inputs → run → report → per-file .log
 ```
 
-Transceiver mode (`--profile --input_dir --output_dir`, as Helmer's Transceiver runs it; the code calls it `_run_project()`):
+Transceiver mode (`--profile --input_dir --output_dir`, as the host app's Transceiver runs it; the code calls it `_run_project()`):
 ```
 main() → _run_project()
   → load_profile_project()        # from --profile path
@@ -178,7 +178,7 @@ writes a run-level `<output_dir>/<YYMMDD_HHMMSS>_ERROR.log` via
    from `USER-FILES/03.PROFILES/` (fallback `02.STANDBY/`), inputs from
    `USER-FILES/04.INPUT/`, outputs to `USER-FILES/05.OUTPUT/`
 2. **Transceiver mode** (with `--profile --input_dir --output_dir`, the mode
-   Helmer's Transceiver uses; `_run_project()` in code): explicit paths for all
+   the host app's Transceiver uses; `_run_project()` in code): explicit paths for all
    three; Engines from `.00_TOOLS/GENERATORS/ENGINES` (linked as the Generator's
    `ENGINES/`), see Engine Loading
 
@@ -237,7 +237,7 @@ writes a run-level `<output_dir>/<YYMMDD_HHMMSS>_ERROR.log` via
 W5 phase_5 settled the IG/VG twin set. Each row names the file, the
 verdict, and — for a divergence — the one-line reason. **accepted divergence**
 is deliberate: do not "fix" such a file back to the other Generator's copy. The
-canonical Engine loader is `~/MISC/helmer-transceiver/hhc/engines.py`.
+canonical Engine loader is the one in the Transceiver's engine contract.
 
 | File | Verdict | Reason |
 |---|---|---|

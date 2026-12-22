@@ -18,11 +18,7 @@ from pathlib import Path
 
 
 def find_python_executable() -> str:
-    """Find best Python executable (prefer 3.12 for compatibility)."""
-    for cmd in ["python3.12", "python3.11", "python3.10", "python3", sys.executable]:
-        python_path = shutil.which(cmd)
-        if python_path:
-            return python_path
+    """Use the Python running run.py: a PATH "python3" can be the Windows Store stand-in."""
     return sys.executable
 
 

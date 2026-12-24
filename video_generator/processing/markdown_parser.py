@@ -221,6 +221,11 @@ def _coerce_duration(raw: str) -> int | str:
         return raw
 
 
+def _takes_list(primary_slot: str) -> bool:
+    """A main input named in the plural takes a list of pictures."""
+    return primary_slot.endswith("s")
+
+
 def _route_image(
     alt: str,
     url: str,
@@ -238,6 +243,13 @@ def _route_image(
     """
     alt = alt.strip()
     if not alt or declared_slots is None or alt == primary_slot or alt in _PRIMARY_ALIASES:
+        urls.append(url)
+        return
+    if (
+        alt == "ref"
+        and _takes_list(primary_slot)
+        and not any(n in declared_slots for n in _REF_SLOT_NAMES)
+    ):
         urls.append(url)
         return
     targets = _SLOT_ALIASES.get(alt)
@@ -354,7 +366,7 @@ def parse_markdown(
     if not prompt and not allow_empty_prompt:
         raise ValueError("No prompt text found in markdown")
 
-    if declared_slots is not None and len(urls) > 1:
+    if declared_slots is not None and len(urls) > 1 and not _takes_list(primary_slot):
         if any(n in declared_slots for n in _LAST_SLOT_NAMES):
             hint = f"the model takes one start picture ('{primary_slot}'); write a last frame as ![last_frame](...)"
         else:

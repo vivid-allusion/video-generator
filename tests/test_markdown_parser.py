@@ -773,3 +773,29 @@ def test_about_files_are_left_out_untouched(tmp_path):
     assert [m["path"].name for m in result] == ["shot.md"]
     assert not list(tmp_path.rglob("*.png"))
     assert all(n.read_text().startswith("![nope]") for n in notes)
+
+
+_P = "https://x.test/{}.jpg"
+
+
+@pytest.mark.parametrize(
+    "primary, slots",
+    [
+        ("image_urls", ["video_urls", "audio_urls"]),
+        ("reference_image_urls", ["reference_video_urls", "reference_audio_urls", "target_audio_url"]),
+    ],
+)
+@pytest.mark.parametrize("alt", ["", "ref", "primary"])
+def test_list_main_input_takes_every_picture_in_order(primary, slots, alt):
+    alt = primary if alt == "primary" else alt
+    md = "A prompt.\n" + "".join(f"![{alt}]({_P.format(n)})\n" for n in "abc")
+    md += "![video_urls](https://x.test/c.mp4)\n".replace("video_urls", slots[0])
+    _, urls, _, _, refs = parse_markdown(md, declared_slots=slots, primary_slot=primary)
+    assert urls == [_P.format(n) for n in "abc"]
+    assert refs == {slots[0]: ["https://x.test/c.mp4"]}
+
+
+def test_one_link_main_input_still_refuses_two_pictures():
+    md = f"A prompt.\n![]({_P.format('a')})\n![]({_P.format('b')})\n"
+    with pytest.raises(ValueError, match="pictures found"):
+        parse_markdown(md, declared_slots=["end_image_url"], primary_slot="image_url")
